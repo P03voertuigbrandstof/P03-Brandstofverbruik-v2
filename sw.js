@@ -1,0 +1,5 @@
+const PREFIX='p03-v2-cache-'+self.registration.scope+'-',CACHE=PREFIX+'2.0.1';
+const FILES=["./", "./app.js", "./features.js", "./icon-192.png", "./icon-512.png", "./icon-kia-192.png", "./icon-kia-512.png", "./icon-meriva-192.png", "./icon-meriva-512.png", "./icon-neutraal-192.png", "./icon-neutraal-512.png", "./index.html", "./kia.html", "./manifest-kia.webmanifest", "./manifest-meriva.webmanifest", "./manifest.webmanifest", "./meriva.html", "./p03-data-v2.js", "./xlsx-export.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;const allowed=FILES.some(f=>new URL(f,self.registration.scope).href===e.request.url);if(!allowed)return;e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);return hit||fetch(e.request)}));});
